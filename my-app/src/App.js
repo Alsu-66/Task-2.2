@@ -1,44 +1,71 @@
-//декларативный
-import { createElement } from 'react';
-import logo from './logo.svg';
-import './App.css';
+import styles from './app.module.css';
+import data from './data.json';
+import { useState } from 'react';
 
-// императивный
 export const App = () => {
-	const year = new Date().getFullYear();
+	const [steps, setSteps] = useState(data);
+	const [activeIndex, setActiveIndex] = useState(0);
+
+	const clickBack = () => {
+		if (activeIndex > 0) {
+			setActiveIndex((prev) => prev - 1);
+		}
+	};
+	const clickNext = () => {
+		setActiveIndex((prev) => prev + 1);
+	};
+	const startOver = () => {
+		setActiveIndex(0);
+	};
+
+	const firstStep = activeIndex === 0;
+	const lastStep = activeIndex === steps.length - 1;
 
 	return (
-		// декларативный
-		createElement(
-			'div',
-			{ className: 'App' },
-			createElement(
-				'header',
-				{ className: 'App-header' },
-				createElement('img', {
-					src: logo,
-					className: 'App-logo',
-					alt: 'logo',
-				}),
-				createElement(
-					'p',
-					null,
-					'Edit ',
-					createElement('code', null, 'src/App.js'),
-					' and save to reload.',
-				),
-				createElement(
-					'a',
-					{
-						className: 'App-link',
-						href: 'https://reactjs.org',
-						target: '_blank',
-						rel: 'noopener noreferrer',
-					},
-					'Learn React',
-				),
-				createElement('div', null, year),
-			),
-		)
+		<div className={styles.container}>
+			<div className={styles.card}>
+				<h1>Инструкция по готовке пельменей</h1>
+				<div className={styles.steps}>
+					<div className={styles['steps-content']}>
+						{steps[activeIndex].content}
+					</div>
+					<ul className={styles['steps-list']}>
+						{steps.map(({ id, title }, index) => (
+							<li
+								key={id}
+								className={
+									styles['steps-item'] +
+									(index < activeIndex ? ` ${styles.done}` : '') +
+									(index === activeIndex ? ` ${styles.active}` : '')
+								}
+							>
+								<button
+									className={styles['steps-item-button']}
+									onClick={() => setActiveIndex(index)}
+								>
+									{index + 1}
+								</button>{' '}
+								{title}
+							</li>
+						))}
+					</ul>
+					<div className={styles['buttons-container']}>
+						<button
+							className={styles.button}
+							onClick={clickBack}
+							disabled={firstStep}
+						>
+							Назад
+						</button>
+						<button
+							className={styles.button}
+							onClick={() => (lastStep ? startOver() : clickNext())}
+						>
+							{lastStep ? 'Начать сначала' : 'Далее'}
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
 	);
 };
